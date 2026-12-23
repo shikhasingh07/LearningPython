@@ -11,7 +11,10 @@ print(len(topics))              # kitne items
 for topic in topics:            # loop
     print("Seekhna hai:", topic)
 
-for i, topic in enumerate(topics, start=1):   # number ke saath loop
+# topics[4:]      # index 4 se end tak
+# topics[::4]     # har 4th: 0, 4, 8...
+# topics[4::4]    # 4 se shuru, phir har 4th: 4, 8, 12...
+for i, topic in enumerate(topics[::2], start=1):   # number ke saath loop
     print(i, topic)
 
 # ---------- DICT: key -> value (JS object jaisa) ----------
