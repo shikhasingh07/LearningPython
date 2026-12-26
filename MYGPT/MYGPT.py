@@ -91,7 +91,26 @@ print(logits.shape, loss)
 optimizer = torch.optim.AdamW(m.parameters(), lr=1e-3)
 batch_size = 32
 
+eval_iters = 200
+
+@torch.no_grad()
+def estimate_loss():
+    out = {}
+    m.eval()
+    for split in ['train', 'val']:
+        losses = torch.zeros(eval_iters)
+        for k in range(eval_iters):
+            X, Y = get_batch(split)
+            logits, loss = m(X, Y)
+            losses[k] = loss.item()
+        out[split] = losses.mean()
+    m.train()
+    return out
+
 for steps in range(10000):
+    if steps % 500 == 0:
+        losses = estimate_loss()
+        print(f"step {steps}: train {losses['train']:.4f}, val {losses['val']:.4f}")
     xb, yb = get_batch('train')
     logits, loss = m(xb, yb)
     optimizer.zero_grad(set_to_none=True)
