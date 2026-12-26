@@ -121,3 +121,26 @@ print("loss after training:", loss.item())
 
 idx = torch.zeros((1, 1), dtype=torch.long)
 print(decode(m.generate(idx, max_new_tokens=100)[0].tolist()))
+
+# xbow : har position par uske pehle ke saare positions ka average
+torch.manual_seed(1337)
+B, T, C = 4, 8, 2
+x = torch.randn(B, T, C)
+
+xbow = torch.zeros((B, T, C))
+for b in range(B):
+    for t in range(T):
+        xprev = x[b, :t+1]              # (t+1, C)
+        xbow[b, t] = torch.mean(xprev, 0)
+
+
+# use of softmax
+tril = torch.tril(torch.ones(T, T))
+wei = torch.zeros((T, T))
+wei = wei.masked_fill(tril == 0, float('-inf'))
+wei = F.softmax(wei, dim=-1)
+xbow3 = wei @ x
+print(torch.allclose(xbow, xbow3))
+
+print(x[0])
+print(xbow[0])
