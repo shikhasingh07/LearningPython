@@ -83,7 +83,6 @@ class BigramLanguageModel(nn.Module):
             idx = torch.cat((idx,idx_next),dim=1)
         return idx    
 
-    
 m = BigramLanguageModel(vocab_size)
 logits, loss = m(xb, yb)
 print(logits.shape, loss)
